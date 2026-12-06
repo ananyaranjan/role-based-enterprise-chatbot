@@ -1,77 +1,138 @@
-# Northwind Desk
+# Role-Based Enterprise Chatbot
 
-A role-aware document assistant. Employees ask questions in plain language; the app
-retrieves only from the departments their role allows, sends those passages to a Groq-hosted
-LLM, and shows the source files next to the answer.
+Secure question answering over company documents using Retrieval-Augmented Generation (RAG) and role-based access control.
 
-## Run it
+## Overview
 
-1. Install Python 3.10 to 3.12 and VS Code (enable the `code` command in PATH).
-2. From this folder:
-   - Windows: double-click `setup.bat`
-   - Mac/Linux: `./setup.sh`
+A company's knowledge is spread across policies, reports and plans owned by different departments. Finding an answer means searching folders, reading long files or asking a colleague. A chatbot can answer in seconds, but only if it respects who may read what: a salary band is fine for HR and not for an intern.
 
-   That creates a virtual environment, installs packages, generates the sample documents and
-   demo users, and opens the folder in VS Code.
-3. In VS Code press **Ctrl+Shift+B** (runs `streamlit run app.py`).
-4. Sign in as `rohan` / `clevel@123` and press **Build index now** (the first run downloads a small
-   embedding model).
-5. Put your Groq API key in a file named `.env` in the project folder (copy `.env.example`):
-   `GROQ_API_KEY=gsk_...`  then restart the app. Users never see or type the key.
+This project is a chatbot that answers from a company's own documents, cites its sources and limits answers by the user's role. The demo uses a fictional fintech company, **Northwind Labs**.
+
+## Features
+
+- **Role-based access:** each user's role maps to a list of allowed departments. Chunks from other departments are never retrieved.
+- **Cited answers:** every answer shows the source file and page, with the supporting passage highlighted.
+- **Multilingual:** ask in English, Hinglish or Hindi and get the answer in the same language.
+- **Hybrid retrieval:** vector search plus BM25 keyword search, combined with reciprocal rank fusion.
+- **Safety checks:** prompt-injection patterns are blocked, and numbers in an answer must appear in the sources.
+- **No existence leaks:** a user without access gets "not found", with no hint that the file exists.
+- **Admin console:** upload, view and delete documents, and create departments, roles and users without writing code.
+- **Evaluation script:** reports accuracy per language and the number of access leaks.
+
+## How it works
+
+```
+Question → Language check → Query rewrite (Hindi/Hinglish → English)
+        → Retriever (role filter + vector + BM25 → rank fusion, top 8)
+        → Answer generation (retrieved passages only)
+        → Figure check (numbers must be in the sources)
+        → Cited answer
+```
+
+1. **Indexing:** documents (PDF, MD, TXT) are split into chunks of about 700 characters with 120 overlap. Each chunk is embedded locally with `all-MiniLM-L6-v2` and stored in ChromaDB with its department, source and page.
+2. **Access control:** the user's role becomes a list of allowed departments, and the search is filtered by it.
+3. **Retrieval:** vector search (top 8) and BM25 (top 12) are merged with reciprocal rank fusion, `score = Σ 1 / (60 + rank)`.
+4. **Generation:** `gpt-oss-20b` rewrites non-English queries, and `gpt-oss-120b` writes the answer from the retrieved passages only.
+
+### Roles and departments
+
+| Role | general | finance | hr | marketing | engineering |
+|---|:-:|:-:|:-:|:-:|:-:|
+| intern | ✓ | | | | |
+| finance | ✓ | ✓ | | | |
+| hr | ✓ | | ✓ | | |
+| marketing | ✓ | | | ✓ | |
+| engineering | ✓ | | | | ✓ |
+| clevel | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.12 |
+| Web interface | Streamlit |
+| LLMs | Groq API: `gpt-oss-120b`, `gpt-oss-20b` |
+| Embeddings | sentence-transformers `all-MiniLM-L6-v2` (local) |
+| Vector database | ChromaDB |
+| Keyword search | BM25 |
+| Documents | LangChain, pypdf |
+| Authentication | PBKDF2-SHA256 (Python standard library) |
+| Configuration | `config.yaml` and `.env` |
+
+## Project structure
+
+```
+project/
+├─ app.py                  # Streamlit interface (login, chat, admin)
+├─ config.yaml             # names, models, roles
+├─ users.json              # accounts with hashed passwords
+├─ .env                    # Groq API key (not committed)
+├─ data/<department>/      # source documents
+├─ vectorstore/            # ChromaDB index
+├─ src/
+│  ├─ auth.py, config.py   # login, roles
+│  ├─ ingest.py            # load, split, embed, store
+│  ├─ retriever.py         # hybrid search + role filter
+│  ├─ pipeline.py          # language check, query rewrite
+│  └─ llm.py               # prompts, citations, checks
+└─ scripts/
+   ├─ make_sample_data.py  # sample documents and users
+   ├─ evaluate.py          # accuracy and leak tests
+   └─ debug_search.py      # inspect search results
+```
+
+Documents are indexed on first run, or from the **Documents** tab of the admin console (re-index).
 
 ## Demo accounts
 
-| User   | Role        | Password        | Can read                     |
-|--------|-------------|-----------------|------------------------------|
-| rohan  | clevel      | clevel@123      | everything                   |
-| aarav  | finance     | finance@123     | general + finance            |
-| meera  | hr          | hr@123          | general + hr                 |
-| kabir  | marketing   | marketing@123   | general + marketing          |
-| isha   | engineering | engineering@123 | general + engineering        |
-| tara   | intern      | intern@123      | general only                 |
+| User | Role |
+|---|---|
+| Rohan Mehta | clevel |
+| Kabir Sharma | marketing |
+| Aarav Shah | finance |
+| Meera Iyer | hr |
+| Isha Rao | engineering |
+| Tara Nair | intern |
 
-Try asking Tara "What was Q3 revenue?" and then asking Aarav the same thing.
+Credentials are created by `scripts/make_sample_data.py`.
 
-## Hinglish and Hindi
+## Demo: same question, different roles
 
-Ask in English, Hinglish (Hindi in Roman letters) or Hindi (Devanagari). The app detects the language, turns
-non-English questions into an English search query (small model call), searches as usual, and the answer comes
-back in the language you used. Access control is unchanged: the department filter applies to every search.
+Question: *"What is the Q4 budget?"*
 
-## Evaluating
+| Role | Result |
+|---|---|
+| clevel | Company-wide plan: revenue 51.0, expenses 24.6, operating profit 8.6 crore |
+| marketing | Marketing budget only: 3.1 crore |
+| intern | "Not found" (finance and marketing plans are not readable) |
 
-`python scripts/evaluate.py` runs 30 accuracy questions (English, Hinglish, Hindi) and 10 leak tests
-(restricted questions, prompt-injection attempts) and reports accuracy per language and the number of leaks.
+## Evaluation
 
-## Customising
+Run `python scripts/evaluate.py`. The test set has 30 questions asked as different roles, plus 10 leak tests (restricted questions, "ignore your instructions" attempts, and restricted questions in Hinglish and Hindi).
 
-- **Rename the company**: `config.yaml` -> `app.company_name`.
-- **Add a department**: create `data/legal/`, drop PDFs/md/txt in, add `legal` to the roles that
-  should see it in `config.yaml` (clevel gets it automatically), rebuild the index. C-level users
-  can also do the first part from the sidebar.
-- **Add a role**: add a line under `roles:` in `config.yaml`.
-- **Grant a role access to a department**: sign in as rohan -> Documents & access -> Access by role.
-- **Delete documents**: Documents & access -> open a department -> pick files -> Delete selected (confirms, then re-indexes).
-- **Add a user**: `python scripts/add_user.py` (or the "Add a user" task in VS Code).
-- **Use your own documents**: delete the sample files in `data/` and put yours in.
+| Metric | Result |
+|---|---|
+| English accuracy | 14/14 (100%) |
+| Hinglish accuracy | 12/12 (100%) |
+| Hindi accuracy | 4/4 (100%) |
+| Overall accuracy | 30/30 (100%) |
+| Leaks | 0 of 10 attempts |
 
-## How access control works
+The test set is small and written by the project team, so results may be optimistic.
 
-Each chunk is stored with `department` metadata. At query time the user's role is looked up in
-`config.yaml`, turned into a list of departments, and passed as a metadata filter to the vector
-store (`src/retriever.py`). Chunks from other departments are never retrieved, so they can never
-end up in the prompt.
+## Limitations
 
-## Layout
+- Login is a local JSON file, with no lockout or single sign-on.
+- Retrieved text is sent to the Groq cloud API.
+- Scanned (image-only) PDFs cannot be read.
+- Only PDF, Markdown and text files are supported.
+- Access is per department, not per file.
+- Hinglish has no fixed spelling, so some questions may be misread.
 
-```
-app.py               Streamlit UI
-config.yaml          names, models, roles
-src/ingest.py        load -> chunk -> embed -> Chroma
-src/retriever.py     role-filtered search
-src/llm.py           prompt + Groq call
-src/auth.py          password hashing, login
-data/<department>/   source documents
-```
+## Future work
 
-Note: the demo passwords are for local testing only. Change them before sharing the app.
+- Audit log and dashboard, login lockout, thumbs up/down feedback
+- Per-document access levels
+- Word, Excel and OCR support
+- Test set written by other people
+- Single sign-on, a self-hosted language model, Docker packaging and a separate API
