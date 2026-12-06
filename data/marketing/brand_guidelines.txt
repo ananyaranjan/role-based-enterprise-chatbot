@@ -1,0 +1,22 @@
+Brand Guidelines Summary
+========================
+
+Voice
+-----
+Write plainly and avoid jargon. Prefer short sentences and concrete examples over superlatives. Use the full name Northwind Labs on first mention and Northwind after that. Product names are always capitalised: Northwind Ledger, Northwind Pay, Northwind Insights.
+
+Visual identity
+---------------
+Primary colour is deep navy (#14284d) with a light blue tint (#e3ebf8) for backgrounds and an amber accent (#e8a33d) used sparingly. Headings use Inter Bold and body text Inter Regular. Use the wordmark at least 24 px tall and keep clear space equal to the height of the letter N.
+
+Logo dos and don'ts
+-------------------
+Do use the wordmark on white or navy. Do not stretch it, recolour it, add shadows or place it on busy photos.
+
+Photography
+-----------
+Use real customers and employees where possible, with written consent. Avoid generic stock images of handshakes.
+
+Approvals
+---------
+External copy mentioning pricing, customers by name or competitor comparisons needs approval from the Head of Marketing and Legal. Press statements are approved by the CMO.

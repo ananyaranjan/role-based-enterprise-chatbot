@@ -1,0 +1,31 @@
+Office and IT Quick Guide
+=========================
+
+Offices and reception
+---------------------
+Reception is open 8:30 to 19:00 on working days. Visitors must register at reception and wear a badge at all times. Meeting rooms are booked in the calendar app and released automatically if nobody checks in within 10 minutes. Parking in Pune is first come first served; Bengaluru and Gurugram have no company parking.
+
+IT support
+----------
+Raise tickets at helpdesk.northwindlabs.example or call extension 100. Support hours are 9:00 to 20:00 on working days. Password resets are self-service. Typical response times: urgent (cannot work) within 1 hour, normal within 1 working day.
+
+Laptops and devices
+-------------------
+Standard laptop refresh cycle is 36 months. Engineering gets MacBook Pro; all other teams get Windows laptops unless there is a job reason for a Mac. Phones are issued only to the executive team and customer-facing on-call roles.
+
+Approved software
+-----------------
+- Communication: Slack and Google Workspace.
+- Work tracking: Jira and Confluence.
+- Code: GitHub.
+- Design: Figma.
+- Passwords: the company 1Password vault.
+- Anything else needs IT approval before purchase, even if it is free.
+
+Network
+-------
+Use the VPN whenever you access internal systems from outside the office. Guests use the Northwind-Guest wifi network; the password changes weekly and is available at reception.
+
+Emergencies
+-----------
+Fire assembly points are shown on the floor plans next to every exit. In a medical emergency call reception on extension 101, who will arrange first aid and transport.

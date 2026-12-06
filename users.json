@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "username": "rohan",
+      "name": "Rohan Mehta",
+      "role": "clevel",
+      "password": "alAw3qFp/3sYB8f2/pQdaA==$Ga/btxKBEG6HRuZeNMyM9R59NNCiSP/ptGbWv9ODDZA="
+    },
+    {
+      "username": "aarav",
+      "name": "Aarav Shah",
+      "role": "finance",
+      "password": "V9SF4N4/vCj7pl31BN730A==$qF4CbPwQGaWkH7vG3L7DiTYkoufU6j//YvT1COhefLU="
+    },
+    {
+      "username": "meera",
+      "name": "Meera Iyer",
+      "role": "hr",
+      "password": "g9pCbakTN7+Rcv1iO11y3A==$uVRNe90okQCNAoJhIFWzeWci5QFX0SzM0KYmo8XyFRA="
+    },
+    {
+      "username": "kabir",
+      "name": "Kabir Sharma",
+      "role": "marketing",
+      "password": "zPplt6JR6tQ7YewlTCdO6g==$YatjpK+fy52voiFlGK/Nw7hweb2/LfkIKW7n0ScJ0VA="
+    },
+    {
+      "username": "isha",
+      "name": "Isha Rao",
+      "role": "engineering",
+      "password": "mH8q2FF9+7oz7Adz+jM3ug==$Rb7r7w8khkTfT/nYdqKOdlM6icw+NcDRfoYWtNHykGA="
+    },
+    {
+      "username": "tara",
+      "name": "Tara Nair",
+      "role": "intern",
+      "password": "bpWIr3I36MmFFKzhKJZtmg==$7pctpQiEOu32GdNyOrSwzMpRJi1rQA2/dzPWlURf1+8="
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------
+# Everything you would normally want to tweak lives in this file.
+# ---------------------------------------------------------------
+
+app:
+  company_name: "Northwind Labs"      # change this to rename the whole app
+  assistant_name: "Northwind Desk"
+  tagline: "Answers from your company documents, based on your role."
+
+paths:
+  data_dir: "data"                   # every sub-folder here is a department
+  vector_dir: "vectorstore"
+  users_file: "users.json"
+
+models:
+  embedding: "sentence-transformers/all-MiniLM-L6-v2"   # runs locally, free
+  chat: "openai/gpt-oss-120b"      # model used for every answer (not shown to users)
+  rewrite: "openai/gpt-oss-20b"    # small, fast model that turns Hindi/Hinglish questions into English search queries
+
+retrieval:
+  top_k: 8
+  min_score: 0.05     # drop passages below this similarity (0 to 1); kept low because only cited sources are shown
+  chunk_size: 700
+  chunk_overlap: 120
+
+# Role -> departments (folders in data/) that role may read.
+# "*" means every department, including ones you add later.
+# To add a department: create data/<name>/ , drop files in it,
+# then list it under the roles that should see it.
+roles:
+  intern:      [general]
+  finance:     [general, finance]
+  hr:          [general, hr]
+  marketing:   [general, marketing]
+  engineering: [general, engineering]
+  clevel:      ["*"]
